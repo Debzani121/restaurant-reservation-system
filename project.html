@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Restaurant Reservation</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      background: #f5f5f5;
+      text-align: center;
+    }
+
+    .header {
+      background: #2c3e50;
+      color: white;
+      padding: 20px;
+    }
+
+    .home {
+      padding: 20px;
+    }
+
+    .box {
+      width: 370px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .table {
+      display: inline-block;
+      padding: 10px;
+      margin: 5px;
+      background: green;
+      color: white;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    input, select, button {
+      width: 90%;
+      padding: 8px;
+      margin: 5px;
+    }
+
+    button {
+      background: blue;
+      color: white;
+      border: none;
+    }
+
+    #msg {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .footer {
+      margin-top: 20px;
+      background: #2c3e50;
+      color: white;
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="header">
+  <h1>🍽️ Delicious Bites Restaurant</h1>
+  <p>Easy Online Table Reservation System</p>
+</div>
+
+<div class="home">
+  <h2>Welcome!</h2>
+  <p>Book your table easily without waiting.</p>
+</div>
+
+<div class="box">
+
+  <h3>Reserve Your Table</h3>
+  <div class="table" onclick="selectTable(this)">T1</div>
+  <div class="table" onclick="selectTable(this)">T2</div>
+  <div class="table" onclick="selectTable(this)">T3</div>
+  <div class="table" onclick="selectTable(this)">T4</div>
+  <div class="table" onclick="selectTable(this)">T5</div>
+
+  <input type="text" id="name" placeholder="Name">
+  <input type="text" id="phone" placeholder="Phone Number">
+  <input type="date" id="date">
+
+  <!-- TIME SLOT (11 AM - 10 PM) -->
+  <select id="time">
+    <option value="">Select Time Slot</option>
+    <option>11-12</option>
+    <option>12-1</option>
+    <option>1-2</option>
+    <option>2-3</option>
+    <option>3-4</option>
+    <option>4-5</option>
+    <option>5-6</option>
+    <option>6-7</option>
+    <option>7-8</option>
+    <option>8-9</option>
+    <option>9-10</option>
+  </select>
+
+  <input type="number" id="guests" placeholder="Guests (max 10)" min="1" max="10">
+
+  <button onclick="book()">Book Table</button>
+
+  <p id="msg"></p>
+
+</div>
+
+<div class="footer">
+  <p>© 2026 Delicious Bites</p>
+</div>
+
+<script>
+
+let selectedTable = null;
+let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+function selectTable(el) {
+  selectedTable = el.innerText;
+  msg.innerText = "Selected " + selectedTable;
+}
+
+function book() {
+
+  let name = document.getElementById("name").value;
+  let phone = document.getElementById("phone").value;
+  let date = document.getElementById("date").value;
+  let time = document.getElementById("time").value;
+  let guests = document.getElementById("guests").value;
+
+  // check empty
+  if (!selectedTable || !name || !phone || !date || !time || !guests) {
+    msg.innerText = "⚠️ Fill all fields + select table!";
+    return;
+  }
+
+  // guest limit
+  if (guests > 10) {
+    msg.innerText = "❌ Max 10 guests allowed!";
+    return;
+  }
+
+  // duplicate check
+  let found = bookings.find(b =>
+    b.table == selectedTable &&
+    b.date == date &&
+    b.time == time
+  );
+
+  if (found) {
+    msg.innerText =
+      "❌ " + selectedTable +
+      " already booked on " + date +
+      " (" + time + ")";
+    return;
+  }
+
+  // save booking
+  bookings.push({
+    table: selectedTable,
+    name: name,
+    phone: phone,
+    date: date,
+    time: time,
+    guests: guests
+  });
+
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+
+  // success message
+  msg.innerText =
+    "✅ " + name + " booked " + selectedTable +
+    " for " + date +
+    " (" + time + ")" +
+    " | Guests: " + guests;
+
+  selectedTable = null;
+}
+
+</script>
+
+</body>
+</html>
